@@ -44,9 +44,7 @@ main { padding-top: 20px; padding-bottom: 40px; outline: none; }
 .topbar { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
 .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
-.brand-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--brand); color: #fff; }
-.brand-text { font-weight: 700; line-height: 1.1; }
-.brand-text small { display: block; font-weight: 500; color: var(--muted); font-size: .78rem; margin-top: 2px; }
+.brand-logo { display: block; height: 46px; width: auto; max-width: min(280px, 58vw); object-fit: contain; }
 .nav { display: flex; gap: 6px; }
 .nav-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 10px; text-decoration: none; color: var(--text); font-weight: 600; }
 .nav-link:hover { background: var(--bg); }
@@ -232,7 +230,7 @@ ul.sources li { margin: 6px 0; word-break: break-word; }
 @media (max-width: 640px) {
   :root { font-size: 16px; }
   .hero h1 { font-size: 1.4rem; }
-  .brand-text small { display: none; }
+  .brand-logo { height: 38px; max-width: min(230px, 62vw); }
   .sort { margin-left: 0; width: 100%; }
   .selects { margin-left: 0; width: 100%; }
   .facets .chipgroup .label { min-width: 0; width: 100%; }
