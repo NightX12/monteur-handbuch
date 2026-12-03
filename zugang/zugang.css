@@ -1,0 +1,39 @@
+/* Zugang: Login auf der Hauptseite, Freischaltungsseite, Admin-Login */
+.zg-locked .topbar .nav, .zg-locked #main, .zg-locked .footer { display: none !important; }
+.zg-page { min-height: calc(100vh - 65px); display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px 60px; }
+.zg-card { width: 100%; max-width: 420px; background: var(--surface, #fff); border: 1px solid var(--line, #dde3e9); border-radius: 16px; box-shadow: var(--shadow, 0 2px 8px rgba(20,40,60,.08)); padding: 26px 24px; }
+.zg-card.wide { max-width: 640px; }
+.zg-card h1 { font-size: 1.45rem; line-height: 1.2; margin: 0 0 6px; }
+.zg-card h2 { font-size: 1.1rem; margin: 22px 0 8px; }
+.zg-card p.zg-sub { margin: 0 0 18px; color: var(--muted, #5b6875); }
+.zg-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.zg-field label { font-weight: 600; font-size: .92rem; }
+.zg-input { height: 50px; border: 2px solid var(--line, #dde3e9); border-radius: 12px; padding: 0 14px; font: inherit; background: #fff; color: inherit; width: 100%; }
+.zg-input:focus { border-color: var(--brand, #0b6e99); outline: none; box-shadow: 0 0 0 4px rgba(11, 110, 153, .15); }
+.zg-input.mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .04em; text-transform: uppercase; }
+.zg-card .btn { width: 100%; }
+.zg-error { color: #a32424; background: #fdecec; border-radius: 10px; padding: 10px 12px; margin: 0 0 14px; font-size: .92rem; }
+.zg-ok { color: #0b7a5a; background: #e2f5ee; border-radius: 10px; padding: 10px 12px; margin: 0 0 14px; font-size: .92rem; }
+.zg-note { color: var(--muted, #5b6875); font-size: .86rem; margin: 14px 0 0; }
+.zg-switch { display: block; margin: 16px auto 0; background: none; border: 0; color: var(--brand-dark, #08566f); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 6px; }
+.zg-list { list-style: none; margin: 0 0 8px; padding: 0; border: 1px solid var(--line, #dde3e9); border-radius: 12px; }
+.zg-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line, #dde3e9); }
+.zg-list li:first-child { border-top: 0; }
+.zg-list .zg-muted { color: var(--muted, #5b6875); font-size: .88rem; }
+.zg-list .btn { width: auto; }
+.zg-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.zg-user { font-weight: 600; color: var(--muted, #5b6875); font-size: .9rem; }
+
+/* Admin-Login (Admin nutzt eigene Optik) */
+.zg-admin-locked .app { display: none !important; }
+.zg-admin-gate { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #f6f7f9; }
+.zg-admin-gate[hidden] { display: none; }
+.zg-admin-gate .card { width: 100%; max-width: 400px; padding: 26px 24px; }
+.zg-admin-gate h1 { font-size: 22px; margin: 0 0 6px; }
+.zg-admin-gate .sub { margin-bottom: 18px; }
+.zg-admin-gate .btn { width: 100%; justify-content: center; height: 42px; }
+
+/* Admin: Schlüssel */
+.zg-keybox { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: #eaf1fe; border: 1px solid #c8d9fb; border-radius: 12px; padding: 14px 16px; margin: 0 0 14px; }
+.zg-keybox code { font-size: 20px; font-weight: 700; letter-spacing: .05em; color: #0f172a; }
+.zg-keys td code { font-size: 14px; letter-spacing: .03em; }

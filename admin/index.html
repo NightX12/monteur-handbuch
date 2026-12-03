@@ -3,21 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>InstallData – Admin</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 7v14l-12 7-12-7V9z' fill='%231a56db'/%3E%3C/svg%3E">
+<title>Das Monteur Handbuch – Admin</title>
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="../zugang/zugang.css">
 </head>
-<body>
+<body class="zg-admin-locked">
+<div class="zg-admin-gate" id="adminGate" hidden></div>
 <div class="app">
   <aside class="sidebar">
-    <a class="logo" href="#/dashboard" aria-label="InstallData">
-      <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
-        <path d="M16 2l12 7v14l-12 7-12-7V9z" fill="#1a56db"/>
-        <path d="M16 2l12 7-12 7-12-7z" fill="#4c8dff"/>
-        <path d="M16 16v14l-12-7V9z" fill="#1646b8"/>
-        <path d="M16 9.5l5.5 3.2v6.4L16 22.3l-5.5-3.2v-6.4z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
-      </svg>
-      <span>InstallData</span>
+    <a class="logo" href="#/dashboard" aria-label="Das Monteur Handbuch">
+      <img class="logo-img" src="../img/logo-monteur-handbuch.png" alt="Monteur Handbuch" width="715" height="160">
     </a>
     <nav class="nav" id="nav"></nav>
     <a class="back-handbuch" href="../">Zum Monteur Handbuch</a>
@@ -50,6 +47,7 @@
           <button class="avatar" id="avatarBtn" aria-label="Konto" aria-haspopup="true">M</button>
           <div class="menu menu-right" id="avatarMenu" hidden>
             <a class="menu-item" href="#/einstellungen">Einstellungen</a>
+            <a class="menu-item" href="#" id="adminLogout">Abmelden</a>
           </div>
         </div>
       </div>
@@ -60,6 +58,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <div class="modal-backdrop" id="modal" hidden></div>
+<script src="../zugang/zugang.js"></script>
+<script src="zugang-admin.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

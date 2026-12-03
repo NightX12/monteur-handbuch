@@ -1,0 +1,9 @@
+# Firmenschlüssel für Das Monteur Handbuch
+# Eine Zeile = ein Schlüssel. Nur Schlüssel, die hier stehen, funktionieren.
+# Format:  MH-XXXX-XXXX-XXXX | Hinweis (optional, z. B. Firmenname)
+# Zeilen mit # sind Kommentare. Schlüssel löschen = Zugang gesperrt.
+# ACHTUNG: Diese Datei ist öffentlich lesbar (GitHub Pages).
+#
+# DEMO-Schlüssel zum Ausprobieren. Bitte löschen, bevor echte Firmen
+# die Seite nutzen, sonst kommt jeder damit rein:
+MH-DEMO-TEST-2026 | Demo, bitte löschen

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Freischaltung – Das Monteur Handbuch</title>
+  <link rel="icon" type="image/png" href="../img/favicon.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../zugang/zugang.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <span class="brand"><img class="brand-logo" src="../img/logo-monteur-handbuch.png" alt="Monteur Handbuch" width="715" height="160"></span>
+      <span class="zg-user" id="fsUser"></span>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1"><div class="zg-page"><div class="zg-card" id="fs"></div></div></main>
+  <noscript><p class="wrap">Diese Seite benötigt JavaScript.</p></noscript>
+  <script src="../zugang/zugang.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var Z = window.MHZugang, $box = document.getElementById("fs"), SK = "mh.firma.sitzung";
+    var state = { key: null, firmaId: null };
+    function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+    function $(id) { return document.getElementById(id); }
+    function err(msg) { var e = $("fsErr"); if (!e) return; e.textContent = msg; e.hidden = !msg; }
+    function field(id, label, type, extra) {
+      return '<div class="zg-field"><label for="' + id + '">' + label + '</label><input class="zg-input' + (type === "key" ? " mono" : "") + '" id="' + id + '" type="' + (type === "key" ? "text" : type) + '" ' + (extra || "") + '></div>';
+    }
+    function setUser(t) { $("fsUser").textContent = t || ""; }
+    var NOTE_LOCAL = '<p class="zg-note">Konten werden vorerst in diesem Browser gespeichert. Monteure melden sich deshalb an diesem Gerät an oder auf anderen Geräten mit dem Firmenschlüssel.</p>';
+
+    /* Schritt 1: Schlüssel */
+    function stepKey() {
+      setUser("");
+      $box.className = "zg-card";
+      $box.innerHTML = '<form id="f1" novalidate><h1>Firma freischalten</h1><p class="zg-sub">Geben Sie den Firmenschlüssel ein, den Sie erhalten haben.</p>' +
+        '<div class="zg-error" id="fsErr" role="alert" hidden></div>' +
+        field("k", "Firmenschlüssel", "key", 'autocomplete="off" spellcheck="false" placeholder="MH-XXXX-XXXX-XXXX"') +
+        '<button class="btn" type="submit" id="b1">Weiter</button></form>';
+      $("k").focus();
+      $("f1").addEventListener("submit", function (e) {
+        e.preventDefault(); err("");
+        var v = $("k").value;
+        if (!Z.norm(v)) return err("Bitte den Firmenschlüssel eingeben.");
+        $("b1").disabled = true;
+        Z.keyValid(v).then(function (k) {
+          $("b1").disabled = false;
+          if (!k) return err("Dieser Firmenschlüssel ist nicht gültig.");
+          state.key = k.key;
+          if (Z.firmaByKey(k.key)) stepLogin(); else stepCreate(k);
+        }, function () { $("b1").disabled = false; err("Schlüssel konnte nicht geprüft werden. Bitte Internetverbindung prüfen."); });
+      });
+    }
+
+    /* Schritt 2a: Firmenaccount anlegen */
+    function stepCreate(k) {
+      $box.innerHTML = '<form id="f2" novalidate><h1>Firmenaccount anlegen</h1><p class="zg-sub">Schlüssel gültig. Legen Sie jetzt den Zugang Ihrer Firma an.</p>' +
+        '<div class="zg-error" id="fsErr" role="alert" hidden></div>' +
+        field("fn", "Firmenname", "text", 'autocomplete="organization" maxlength="80" value="' + esc(k.hinweis && !/demo/i.test(k.hinweis) ? k.hinweis : "") + '"') +
+        field("fm", "E-Mail", "email", 'autocomplete="email" maxlength="120"') +
+        field("fp", "Passwort", "password", 'autocomplete="new-password"') +
+        field("fp2", "Passwort wiederholen", "password", 'autocomplete="new-password"') +
+        '<button class="btn" type="submit" id="b2">Firmenaccount anlegen</button>' +
+        '<button class="zg-switch" type="button" id="back">Anderen Schlüssel eingeben</button></form>';
+      $("fn").focus();
+      $("back").addEventListener("click", stepKey);
+      $("f2").addEventListener("submit", function (e) {
+        e.preventDefault(); err("");
+        var n = $("fn").value.trim(), m = $("fm").value.trim(), p = $("fp").value, p2 = $("fp2").value;
+        if (!n) return err("Bitte den Firmennamen eingeben.");
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) return err("Bitte eine gültige E-Mail-Adresse eingeben.");
+        if (p.length < 8) return err("Das Passwort braucht mindestens 8 Zeichen.");
+        if (p !== p2) return err("Die Passwörter stimmen nicht überein.");
+        $("b2").disabled = true;
+        Z.createFirma(state.key, n, m, p).then(function (f) { enter(f); }, function (x) { $("b2").disabled = false; err(x.message); });
+      });
+    }
+
+    /* Schritt 2b: Firma ist in diesem Browser schon angelegt */
+    function stepLogin() {
+      $box.innerHTML = '<form id="f3" novalidate><h1>Firmenanmeldung</h1><p class="zg-sub">Für diesen Schlüssel gibt es schon einen Firmenaccount.</p>' +
+        '<div class="zg-error" id="fsErr" role="alert" hidden></div>' +
+        field("lm", "E-Mail", "email", 'autocomplete="email"') +
+        field("lp", "Passwort", "password", 'autocomplete="current-password"') +
+        '<button class="btn" type="submit" id="b3">Anmelden</button>' +
+        '<button class="zg-switch" type="button" id="back">Anderen Schlüssel eingeben</button></form>';
+      $("lm").focus();
+      $("back").addEventListener("click", stepKey);
+      $("f3").addEventListener("submit", function (e) {
+        e.preventDefault(); err("");
+        $("b3").disabled = true;
+        Z.firmaLogin(state.key, $("lm").value, $("lp").value).then(function (f) {
+          $("b3").disabled = false;
+          if (f) enter(f); else err("E-Mail oder Passwort ist falsch.");
+        });
+      });
+    }
+
+    function enter(f) { state.firmaId = f.id; state.key = f.schluessel; sessionStorage.setItem(SK, f.id); stepMonteure(); }
+
+    /* Schritt 3: Monteure verwalten */
+    function stepMonteure(msg) {
+      var f = Z.getFirma(state.firmaId);
+      if (!f) return stepKey();
+      setUser(f.name);
+      $box.className = "zg-card wide";
+      var list = f.monteure.length ? '<ul class="zg-list">' + f.monteure.map(function (m) {
+        return '<li><div><b>' + esc(m.name) + '</b><div class="zg-muted">Benutzername: ' + esc(m.benutzer) + '</div></div>' +
+          '<button class="btn danger small" type="button" data-del="' + esc(m.id) + '">Entfernen</button></li>';
+      }).join("") + '</ul>' : '<p class="zg-sub">Noch keine Monteure angelegt.</p>';
+      $box.innerHTML = '<div class="zg-row"><h1 style="margin:0">' + esc(f.name) + '</h1><button class="btn secondary small" type="button" id="out" style="width:auto">Abmelden</button></div>' +
+        '<p class="zg-sub" style="margin-top:6px">Monteure anlegen, die sich im Handbuch anmelden können.</p>' +
+        (msg ? '<div class="zg-ok" role="status">' + esc(msg) + '</div>' : "") +
+        '<h2>Monteure</h2>' + list +
+        '<form id="f4" novalidate><h2>Monteur anlegen</h2><div class="zg-error" id="fsErr" role="alert" hidden></div>' +
+        field("mn", "Name", "text", 'maxlength="80" autocomplete="off"') +
+        field("mu", "Benutzername", "text", 'maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false"') +
+        field("mp", "Passwort", "password", 'autocomplete="new-password"') +
+        '<button class="btn" type="submit" id="b4">Monteur anlegen</button></form>' +
+        '<p class="zg-note">Anmeldung für Monteure: auf der Startseite des Handbuchs.</p>' + NOTE_LOCAL;
+      $("out").addEventListener("click", function () { sessionStorage.removeItem(SK); state.firmaId = null; stepKey(); });
+      $box.querySelectorAll("[data-del]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (!window.confirm("Diesen Monteur entfernen?")) return;
+          Z.removeMonteur(f.id, b.getAttribute("data-del")); stepMonteure("Monteur entfernt.");
+        });
+      });
+      $("f4").addEventListener("submit", function (e) {
+        e.preventDefault(); err("");
+        var n = $("mn").value.trim(), u = $("mu").value.trim(), p = $("mp").value;
+        if (!n) return err("Bitte einen Namen eingeben.");
+        if (!/^[A-Za-z0-9._-]{3,40}$/.test(u)) return err("Benutzername: mindestens 3 Zeichen, nur Buchstaben, Zahlen, Punkt, Strich.");
+        if (p.length < 6) return err("Das Passwort braucht mindestens 6 Zeichen.");
+        $("b4").disabled = true;
+        Z.addMonteur(f.id, n, u, p).then(function () { stepMonteure(n + " wurde angelegt."); }, function (x) { $("b4").disabled = false; err(x.message); });
+      });
+    }
+
+    /* Start: offene Firmensitzung in diesem Tab fortsetzen, sonst Schlüssel abfragen */
+    var sid = sessionStorage.getItem(SK), f = sid && Z.getFirma(sid);
+    if (f) {
+      Z.keyValid(f.schluessel).then(function (k) { if (k) enter(f); else { sessionStorage.removeItem(SK); stepKey(); } }, stepKey);
+    } else stepKey();
+  })();
+  </script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 /* ==========================================================================
    Monteur-Handbuch Heiztechnik – App-Logik (Vanilla JS, kein Build)
    Aufbau:
-     Access   – Platzhalter für spätere Lizenzprüfung (aktuell: alles frei)
+     Access   – Zugangsprüfung (Firmenschlüssel / Monteur-Login, siehe zugang/zugang.js)
      Favs     – Speichern/Entspeichern in localStorage
      Search   – Live-Suche (tolerant bei Umlauten, mehrere Suchbegriffe)
      Views    – Start/Suche, Gespeichert, Detail
@@ -56,11 +56,11 @@
   var ICON_HEART = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
   var ICON_SEARCH = '<svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>';
 
-  /* ---------- Access (Platzhalter für Lizenzsystem) ----------
-     Später: hier Login/Firmenlizenz prüfen, z. B. Zugriff nach Lizenzstufe.
-     Aktuell gibt es bewusst KEIN Login. */
+  /* ---------- Access (Zugang über Firmenschlüssel / Monteur-Login) ----------
+     Prüfung in zugang/zugang.js (MHZugang). Ohne gültige Sitzung nur Login.
+     start/open/gate stehen weiter unten unter „Zugang“. */
   var Access = {
-    canView: function (/* device */) { return true; }
+    canView: function (/* device */) { return !!Access.session; }
   };
 
   /* Ich Justus Kilian Koch habe diesen code geschirben (mit hilfe von ki) am 03.12.2026) */
@@ -607,10 +607,68 @@
     }
   }
 
+  /* ---------- Zugang ---------- */
+  var Z = window.MHZugang;
+  Access.session = null;
+  Access.start = function () {
+    var g = document.getElementById("zg-gate");
+    g.innerHTML = '<div class="zg-page"><div class="zg-card"><p class="zg-sub">Zugang wird geprüft …</p></div></div>';
+    Z.checkSession().then(function (s) { if (s) Access.open(s); else Access.gate("user"); });
+    document.getElementById("nav-logout").addEventListener("click", function (e) {
+      e.preventDefault(); Z.logout(); Access.session = null; Access.gate("user");
+    });
+  };
+  Access.open = function (s) {
+    Access.session = s;
+    document.getElementById("zg-gate").innerHTML = "";
+    document.body.classList.remove("zg-locked");
+    document.getElementById("nav-logout").title = s.name ? s.name + (s.firma ? " · " + s.firma : "") : (s.firma || "Firmenschlüssel");
+    route();
+  };
+  Access.gate = function (mode) {
+    document.body.classList.add("zg-locked");
+    $main.innerHTML = "";
+    var key = mode === "key";
+    var g = document.getElementById("zg-gate");
+    g.innerHTML = '<div class="zg-page"><form class="zg-card" id="zg-form" novalidate>' +
+      '<h1>Anmelden</h1><p class="zg-sub">' + (key ? "Mit dem Firmenschlüssel Ihrer Firma." : "Mit Ihrem Monteur-Zugang.") + '</p>' +
+      '<div class="zg-error" id="zg-err" role="alert" hidden></div>' +
+      (key
+        ? '<div class="zg-field"><label for="zg-key">Firmenschlüssel</label><input class="zg-input mono" id="zg-key" autocomplete="off" spellcheck="false" placeholder="MH-XXXX-XXXX-XXXX"></div>'
+        : '<div class="zg-field"><label for="zg-user">Benutzername</label><input class="zg-input" id="zg-user" autocomplete="username" autocapitalize="none" spellcheck="false"></div>' +
+          '<div class="zg-field"><label for="zg-pw">Passwort</label><input class="zg-input" id="zg-pw" type="password" autocomplete="current-password"></div>') +
+      '<button class="btn" type="submit" id="zg-submit">Anmelden</button>' +
+      '<button class="zg-switch" type="button" id="zg-mode">' + (key ? "Mit Benutzername anmelden" : "Mit Firmenschlüssel anmelden") + '</button>' +
+      '</form></div>';
+    var first = g.querySelector("input"); if (first) first.focus();
+    document.getElementById("zg-mode").addEventListener("click", function () { Access.gate(key ? "user" : "key"); });
+    document.getElementById("zg-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var err = document.getElementById("zg-err"), btn = document.getElementById("zg-submit");
+      function fail(msg) { err.textContent = msg; err.hidden = false; btn.disabled = false; }
+      err.hidden = true; btn.disabled = true;
+      var p;
+      if (key) {
+        var k = document.getElementById("zg-key").value;
+        if (!Z.norm(k)) return fail("Bitte den Firmenschlüssel eingeben.");
+        p = Z.keyLogin(k).then(function (r) { if (r.ok) Access.open(r.sitzung); else fail("Dieser Firmenschlüssel ist nicht gültig."); });
+      } else {
+        var u = document.getElementById("zg-user").value, pw = document.getElementById("zg-pw").value;
+        if (!u.trim() || !pw) return fail("Bitte Benutzername und Passwort eingeben.");
+        p = Z.monteurLogin(u, pw).then(function (r) {
+          if (r.ok) Access.open(r.sitzung);
+          else if (r.gesperrt) fail("Der Zugang Ihrer Firma ist nicht mehr freigeschaltet.");
+          else fail("Benutzername oder Passwort ist falsch. Auf einem neuen Gerät mit dem Firmenschlüssel anmelden.");
+        });
+      }
+      p.catch(function () { fail("Zugang konnte nicht geprüft werden. Bitte Internetverbindung prüfen."); });
+    });
+  };
+
   /* ---------- Start ---------- */
   document.getElementById("footer-hint").textContent = DATA.meta.hinweis;
   document.getElementById("footer-stand").textContent = DATA.meta.stand + " (Version " + DATA.meta.version + ")";
   updateBadge();
-  window.addEventListener("hashchange", route);
-  route();
+  window.addEventListener("hashchange", function () { if (Access.session) route(); });
+  Access.start();
 })();

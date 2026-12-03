@@ -7,8 +7,9 @@
   <meta name="description" content="Technische Daten und Anleitungen zu Wärmepumpen, Gasthermen, Ölheizungen und Pelletanlagen für Anlagenmechaniker.">
   <link rel="icon" type="image/png" href="img/favicon.png">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="zugang/zugang.css">
 </head>
-<body>
+<body class="zg-locked">
   <a class="skip" href="#main">Zum Inhalt springen</a>
 
   <header class="topbar">
@@ -19,10 +20,12 @@
       <nav class="nav" aria-label="Hauptnavigation">
         <a href="#/" id="nav-start" class="nav-link">Suche</a>
         <a href="#/gespeichert" id="nav-saved" class="nav-link">Gespeichert <span id="saved-count" class="badge" aria-label="Anzahl gespeicherter Geräte">0</span></a>
-        <a href="admin/" class="nav-link">Admin</a>
+        <a href="#/" id="nav-logout" class="nav-link">Abmelden</a>
       </nav>
     </div>
   </header>
+
+  <div id="zg-gate"></div>
 
   <main id="main" class="wrap" tabindex="-1"></main>
 
@@ -35,6 +38,7 @@
 
   <noscript><p class="wrap">Diese Seite benötigt JavaScript.</p></noscript>
 
+  <script src="zugang/zugang.js"></script>
   <script src="js/data.js"></script>
   <script src="js/data-guides.js"></script>
   <script src="js/data-fehlercodes.js"></script>

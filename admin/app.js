@@ -18,13 +18,14 @@
     filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
     chev: '<path d="M6 9l6 6 6-6"/>',
     unlock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 017.5-2"/>',
+    schluessel: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
     userplus: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M19 8v6M16 11h6"/>'
   };
   function icon(n) { return '<svg class="ico" viewBox="0 0 24 24">' + I[n] + '</svg>'; }
 
   var ROUTES = [
     ['dashboard', 'Dashboard'], ['monteure', 'Monteure'], ['sitze', 'Sitze'],
-    ['firma', 'Firma'], ['abrechnung', 'Abrechnung'], ['einstellungen', 'Einstellungen']
+    ['firma', 'Firma'], ['abrechnung', 'Abrechnung'], ['schluessel', 'Schlüssel'], ['einstellungen', 'Einstellungen']
   ];
 
   /* ---------- State ---------- */
@@ -178,6 +179,7 @@
         '</div>' +
         '<p class="sub" style="margin-top:18px">In dieser Vorschau sind keine Beträge hinterlegt.</p>';
     },
+    schluessel: function () { return window.MHAdminSchluessel.html(); },
     einstellungen: function () {
       var s = state.settings;
       function sw(id, on) { return '<span class="switch"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><i></i></span>'; }
@@ -252,9 +254,10 @@
     }).join('');
     $('#view').innerHTML = views[r]();
     document.body.classList.toggle('compact', !!state.settings.compact);
-    document.title = 'InstallData – ' + ROUTES.filter(function (x) { return x[0] === r; })[0][1];
+    document.title = 'Das Monteur Handbuch – ' + ROUTES.filter(function (x) { return x[0] === r; })[0][1];
     updateChrome();
     if ($('#rows')) bindTable();
+    if (r === 'schluessel') window.MHAdminSchluessel.bind();
     if (r === 'firma') $('#firmForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var v = $('#fname').value.trim();
