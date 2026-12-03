@@ -96,6 +96,7 @@
       .concat(d.stichworte || []);
     deviceFacets(d).forEach(function (f) { parts = parts.concat(f.namen); });
     (d.kennzahlen || []).forEach(function (k) { parts.push(k.l, k.w); });
+    if (d.heizleistung) parts.push("heizleistung", d.heizleistung.wert, d.heizleistung.bedingung);
     /* Fehlercodes mit durchsuchbar machen (z. B. Suche nach "F.28" findet das Gerät) */
     (fcList(d)).forEach(function (c) { parts.push(c.code, c.titel); });
     d._hay = norm(parts.join(" | "));
@@ -151,12 +152,34 @@
     });
     if (state.sort === "hersteller") {
       list.sort(function (a, b) { return a.hersteller.localeCompare(b.hersteller, "de") || a.modell.localeCompare(b.modell, "de"); });
+    } else if (state.sort === "leistung-auf" || state.sort === "leistung-ab") {
+      var dir = state.sort === "leistung-auf" ? 1 : -1;
+      list.sort(function (a, b) {
+        var x = hlMax(a), y = hlMax(b);
+        if (x === null && y === null) return 0;
+        if (x === null) return 1;
+        if (y === null) return -1;
+        return (x - y) * dir;
+      });
     } else if (state.sort === "modell") {
       list.sort(function (a, b) { return a.modell.localeCompare(b.modell, "de"); });
     } else if (tokens.length) {
       list.sort(function (a, b) { return score(b, tokens) - score(a, tokens); });
     }
     return list;
+  }
+
+  /* Obere Grenze des Heizleistungsbereichs (für die Sortierung), null = k. A. */
+  function hlMax(d) {
+    return d.heizleistung && typeof d.heizleistung.bis === "number" ? d.heizleistung.bis : null;
+  }
+
+  /* Heizleistung immer als Bereich von–bis, mit Bedingung */
+  function hlHtml(d, cls) {
+    var h = d.heizleistung;
+    if (!h) return "";
+    return '<div class="' + cls + '"><span class="hl-l">Heizleistung</span><span class="hl-w">' + esc(h.wert) + '</span>' +
+      (h.bedingung ? '<span class="hl-b">' + esc(h.bedingung) + '</span>' : "") + '</div>';
   }
 
   function herstellerListe() {
@@ -186,6 +209,7 @@
         '<div class="maker">' + esc(d.hersteller) + '</div>' +
         '<h3>' + esc(d.modell) + '</h3>' +
         '<p class="sub-title">' + esc(d.untertitel) + '</p>' +
+        hlHtml(d, "hl") +
         '<dl class="kv">' + kv + '</dl>' +
       '</a>' +
       '<div class="card-foot"><a class="btn secondary block" href="#/geraet/' + encodeURIComponent(d.id) + '">Daten &amp; Anleitung öffnen</a></div>' +
@@ -259,6 +283,8 @@
           '<option value="relevanz"' + (state.sort === "relevanz" ? " selected" : "") + '>Standard</option>' +
           '<option value="hersteller"' + (state.sort === "hersteller" ? " selected" : "") + '>Hersteller A–Z</option>' +
           '<option value="modell"' + (state.sort === "modell" ? " selected" : "") + '>Modell A–Z</option>' +
+          '<option value="leistung-auf"' + (state.sort === "leistung-auf" ? " selected" : "") + '>Heizleistung aufsteigend</option>' +
+          '<option value="leistung-ab"' + (state.sort === "leistung-ab" ? " selected" : "") + '>Heizleistung absteigend</option>' +
           '</select></label>' +
       '</div>' +
     '</div>';
@@ -424,6 +450,7 @@
         '<div class="maker">' + esc(d.hersteller) + '</div>' +
         '<h1>' + esc(d.modell) + '</h1>' +
         '<p class="lead">' + esc(d.untertitel) + '</p>' +
+        hlHtml(d, "hl hl-big") +
         '<div class="tiles">' + tiles + '</div>' +
         '<div class="detail-actions" id="detail-actions">' + saveButton(d) +
           '<button type="button" class="btn secondary" id="print">Seite drucken</button></div>' +
@@ -565,17 +592,17 @@
       currentRoute = "detail";
       renderDetail(decodeURIComponent(m[1]));
       window.scrollTo(0, 0);
-      document.title = (BY_ID[decodeURIComponent(m[1])] ? BY_ID[decodeURIComponent(m[1])].hersteller + " " + BY_ID[decodeURIComponent(m[1])].modell + " – " : "") + "Monteur-Handbuch";
+      document.title = (BY_ID[decodeURIComponent(m[1])] ? BY_ID[decodeURIComponent(m[1])].hersteller + " " + BY_ID[decodeURIComponent(m[1])].modell + " – " : "") + "Das Monteur Handbuch";
     } else if (h.indexOf("#/gespeichert") === 0) {
       currentRoute = "saved"; state.from = "saved";
       document.getElementById("nav-saved").classList.add("active");
       renderList(true);
-      document.title = "Gespeichert – Monteur-Handbuch";
+      document.title = "Gespeichert – Das Monteur Handbuch";
     } else {
       currentRoute = "start"; state.from = "start";
       document.getElementById("nav-start").classList.add("active");
       renderList(false);
-      document.title = "Monteur-Handbuch Heiztechnik";
+      document.title = "Das Monteur Handbuch";
     }
   }
 
