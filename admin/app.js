@@ -245,7 +245,7 @@
   /* ---------- Routing / render ---------- */
   function route() {
     var r = (location.hash.replace(/^#\/?/, '') || 'dashboard').split('/')[0];
-    return views[r] ? r : 'dashboard';
+    return Object.prototype.hasOwnProperty.call(views, r) ? r : 'dashboard';
   }
   function render() {
     var r = route();

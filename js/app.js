@@ -426,7 +426,7 @@
   }
 
   function renderDetail(id) {
-    var d = BY_ID[id];
+    var d = Object.prototype.hasOwnProperty.call(BY_ID, id) ? BY_ID[id] : null;
     if (!d || !Access.canView(d)) {
       $main.innerHTML = '<div class="empty"><h2>Gerät nicht gefunden</h2><p><a class="btn" href="#/">Zur Suche</a></p></div>';
       return;
@@ -583,6 +583,8 @@
   }
 
   /* ---------- Routing (Hash) ---------- */
+  /* Fehlerhafte %-Kodierung in der Adresse (z. B. #/geraet/%E0%A4%A) darf die Seite nicht abstürzen lassen */
+  function safeDecode(v) { try { return decodeURIComponent(v); } catch (e) { return String(v); } }
   var currentRoute = "";
   function route() {
     var h = window.location.hash || "#/";
@@ -591,9 +593,10 @@
     document.getElementById("nav-saved").classList.remove("active");
     if ((m = h.match(/^#\/geraet\/(.+)$/))) {
       currentRoute = "detail";
-      renderDetail(decodeURIComponent(m[1]));
+      var devId = safeDecode(m[1]);
+      renderDetail(devId);
       window.scrollTo(0, 0);
-      document.title = (BY_ID[decodeURIComponent(m[1])] ? BY_ID[decodeURIComponent(m[1])].hersteller + " " + BY_ID[decodeURIComponent(m[1])].modell + " – " : "") + "Das Monteur Handbuch";
+      document.title = (Object.prototype.hasOwnProperty.call(BY_ID, devId) ? BY_ID[devId].hersteller + " " + BY_ID[devId].modell + " – " : "") + "Das Monteur Handbuch";
     } else if (h.indexOf("#/gespeichert") === 0) {
       currentRoute = "saved"; state.from = "saved";
       document.getElementById("nav-saved").classList.add("active");
