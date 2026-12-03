@@ -63,6 +63,7 @@
     canView: function (/* device */) { return true; }
   };
 
+  /* Ich Justus Kilian Koch habe diesen code geschirben (mit hilfe von ki) am 03.12.2026) */
   /* ---------- Favoriten (localStorage) ---------- */
   var KEY = "pvapp.favoriten.v1";
   var Favs = {
